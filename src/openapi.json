@@ -1,0 +1,74 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Chat Kafka Backend API",
+    "version": "1.0.0",
+    "description": "Minimal OpenAPI description for the backend. This project primarily uses Socket.IO and Kafka; this spec documents the small HTTP surface for Postman testing."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Local server"
+    }
+  ],
+  "paths": {
+    "/api/send": {
+      "post": {
+        "summary": "Produce a chat message to Kafka",
+        "description": "Accepts a message payload and produces it to the `chat-messages` Kafka topic. Socket clients subscribed to the message's group will receive the message via Socket.IO.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TopicMessages"
+              },
+              "example": {
+                "groupId": "room-1",
+                "sender": "user-123",
+                "text": "Hello everyone, this is a Postman test"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Message produced successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string" }
+                  }
+                },
+                "example": { "status": "ok" }
+              }
+            }
+          },
+          "400": { "description": "Bad request - missing fields" },
+          "500": { "description": "Internal server error" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "TopicMessages": {
+        "type": "object",
+        "required": ["groupId", "sender", "text"],
+        "properties": {
+          "groupId": {
+            "type": "string",
+            "description": "Group/room id to which message belongs"
+          },
+          "sender": {
+            "type": "string",
+            "description": "Id or name of the sender"
+          },
+          "text": { "type": "string", "description": "Message body text" }
+        }
+      }
+    }
+  }
+}
